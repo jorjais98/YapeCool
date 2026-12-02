@@ -1,0 +1,28 @@
+# Render Blueprint. The database lives in Neon (not Render): set DATABASE_URL / MIGRATION_DATABASE_URL as secrets.
+services:
+  - type: web
+    name: yapecool
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm --prefix apps/api ci --include=dev && npm --prefix apps/api run build
+    startCommand: node apps/api/dist/server.js
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NODE_ENV
+        value: production
+      - key: RUN_MIGRATIONS_ON_START
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
+      - key: MIGRATION_DATABASE_URL
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: APP_ENCRYPTION_KEY
+        generateValue: true

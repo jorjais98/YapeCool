@@ -1,0 +1,16 @@
+{
+  "name": "yapecool",
+  "version": "1.0.0",
+  "private": true,
+  "description": "YapeCool: multi-tenant payment verification, sales, inventory and customer portal",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "install:api": "npm --prefix apps/api ci",
+    "build": "npm --prefix apps/api ci && npm --prefix apps/api run build",
+    "start": "node apps/api/dist/server.js",
+    "dev": "npm --prefix apps/api run dev",
+    "migrate": "npm --prefix apps/api run migrate",
+    "test": "npm --prefix apps/api test",
+    "typecheck": "npm --prefix apps/api run typecheck"
+  }
+}

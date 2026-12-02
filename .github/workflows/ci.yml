@@ -1,0 +1,30 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: apps/api/package-lock.json }
+      - name: Create test roles and database
+        run: |
+          psql -h 127.0.0.1 -U postgres -c "CREATE ROLE yc_owner LOGIN PASSWORD 'owner_pw' CREATEDB;" \
+                                        -c "CREATE ROLE yc_app LOGIN PASSWORD 'app_pw';" \
+                                        -c "CREATE DATABASE yapecool_test OWNER yc_owner;"
+          psql -h 127.0.0.1 -U postgres -d yapecool_test -c "CREATE EXTENSION IF NOT EXISTS citext; CREATE EXTENSION IF NOT EXISTS pgcrypto;"
+      - run: npm --prefix apps/api ci
+      - run: npm --prefix apps/api run typecheck
+      - run: npm --prefix apps/api test
+      - run: npm --prefix apps/api run build
