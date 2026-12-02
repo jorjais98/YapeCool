@@ -13,7 +13,6 @@ export function getPool(): pg.Pool {
       max: cfg.DB_POOL_MAX,
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 10_000,
-      statement_timeout: 20_000,
     });
     pool.on('error', (err) => logger.error({ err }, 'Unexpected idle PG client error'));
   }
@@ -40,6 +39,7 @@ export async function withTenant<T>(businessId: string, fn: (db: Db) => Promise<
   try {
     await client.query('BEGIN');
     await client.query("SELECT set_config('app.business_id', $1, true)", [businessId]);
+    await client.query("SET LOCAL statement_timeout = '20s'"); // set per-tx: poolers reject it as a startup parameter
     const result = await fn(client);
     await client.query('COMMIT');
     return result;
